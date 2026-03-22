@@ -83,6 +83,7 @@ class HDBSCANClusterer(LogAnalyzer):
             metric=self.metric,
             cluster_selection_epsilon=self.cluster_selection_epsilon,
             cluster_selection_method=self.cluster_selection_method,
+            prediction_data=True,
         )
         labels = self._clusterer.fit_predict(vectors.toarray())
 

@@ -9,6 +9,7 @@ from typing import Any
 import pandas as pd
 import structlog
 from drain3 import TemplateMiner
+from drain3.masking import MaskingInstruction
 from drain3.template_miner_config import TemplateMinerConfig
 
 from tracix_ml.models.base import LogAnalyzer, ModelType, PatternResult
@@ -68,23 +69,16 @@ class DrainLogParser(LogAnalyzer):
         self._pattern_stats: dict[int, dict[str, Any]] = {}
         self._fitted = False
 
-    def _get_masking_instructions(self) -> list[dict[str, str]]:
+    def _get_masking_instructions(self) -> list[MaskingInstruction]:
         """Get default masking instructions for common patterns."""
         return [
-            # IP addresses
-            {"regex_pattern": r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", "mask_with": "IP"},
-            # Numbers
-            {"regex_pattern": r"\b\d+\b", "mask_with": "NUM"},
-            # UUIDs
-            {"regex_pattern": r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b", "mask_with": "UUID"},
-            # Hex strings (8+ chars)
-            {"regex_pattern": r"\b[0-9a-fA-F]{8,}\b", "mask_with": "HEX"},
-            # Paths
-            {"regex_pattern": r"/[^\s]+", "mask_with": "PATH"},
-            # URLs
-            {"regex_pattern": r"https?://[^\s]+", "mask_with": "URL"},
-            # Email addresses
-            {"regex_pattern": r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b", "mask_with": "EMAIL"},
+            MaskingInstruction(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", "IP"),
+            MaskingInstruction(r"\b\d+\b", "NUM"),
+            MaskingInstruction(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b", "UUID"),
+            MaskingInstruction(r"\b[0-9a-fA-F]{8,}\b", "HEX"),
+            MaskingInstruction(r"/[^\s]+", "PATH"),
+            MaskingInstruction(r"https?://[^\s]+", "URL"),
+            MaskingInstruction(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b", "EMAIL"),
         ]
 
     def fit(self, data: pd.DataFrame, message_column: str = "message") -> None:

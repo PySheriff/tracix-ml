@@ -1,5 +1,6 @@
 """Job management API endpoints."""
 
+from dataclasses import asdict
 from datetime import datetime
 from typing import Any
 
@@ -15,6 +16,17 @@ from tracix_ml.jobs import (
     get_registry,
 )
 from tracix_ml.tasks import execute_job_task
+
+
+def _job_config_to_json(config: JobConfig) -> dict[str, Any]:
+    """Convert a JobConfig dataclass to a JSON-serializable dict."""
+    d = asdict(config)
+    d["job_type"] = config.job_type.value
+    if d.get("time_range_start"):
+        d["time_range_start"] = d["time_range_start"].isoformat()
+    if d.get("time_range_end"):
+        d["time_range_end"] = d["time_range_end"].isoformat()
+    return d
 
 router = APIRouter()
 
@@ -122,7 +134,7 @@ async def create_job(request: Request, body: JobCreateRequest) -> JobResponse:
 
     if body.async_execution:
         # Queue for Celery execution
-        task = execute_job_task.delay(config.model_dump(mode="json"))
+        task = execute_job_task.delay(_job_config_to_json(config))
 
         return JobResponse(
             job_id=task.id,
@@ -185,7 +197,7 @@ async def run_prebuilt_job(
         config.metric_names = metric_names
 
     if async_execution:
-        task = execute_job_task.delay(config.model_dump(mode="json"))
+        task = execute_job_task.delay(_job_config_to_json(config))
 
         return JobResponse(
             job_id=task.id,
