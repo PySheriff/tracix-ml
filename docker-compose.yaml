@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - TRACIX_ML_BACKEND_TYPE=clickhouse
+      - TRACIX_ML_CLICKHOUSE_HOST=clickhouse
+      - TRACIX_ML_REDIS_URL=redis://redis:6379/0
+      - TRACIX_ML_DEBUG=true
+    depends_on:
+      - redis
+      - clickhouse
+
+  worker:
+    build: .
+    command: ["python", "-m", "tracix_ml.cli", "worker"]
+    environment:
+      - TRACIX_ML_BACKEND_TYPE=clickhouse
+      - TRACIX_ML_CLICKHOUSE_HOST=clickhouse
+      - TRACIX_ML_REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+      - clickhouse
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.1
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+
+  elasticsearch:
+    image: elasticsearch:8.12.0
+    ports:
+      - "9200:9200"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    profiles:
+      - elasticsearch
+
+volumes:
+  clickhouse_data:
+  elasticsearch_data:

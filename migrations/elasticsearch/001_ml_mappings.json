@@ -1,0 +1,112 @@
+{
+  "ml_anomalies": {
+    "settings": {
+      "number_of_shards": 3,
+      "number_of_replicas": 1,
+      "index.lifecycle.name": "tracix-ml-anomalies-policy",
+      "index.lifecycle.rollover_alias": "tracix-ml-anomalies"
+    },
+    "mappings": {
+      "properties": {
+        "tenant_id": { "type": "keyword" },
+        "job_id": { "type": "keyword" },
+        "@timestamp": { "type": "date" },
+        "entity_id": { "type": "keyword" },
+        "entity_type": { "type": "keyword" },
+        "metric_name": { "type": "keyword" },
+        "value": { "type": "double" },
+        "anomaly_score": { "type": "double" },
+        "severity": { "type": "keyword" },
+        "anomaly_type": { "type": "keyword" },
+        "expected_value": { "type": "double" },
+        "lower_bound": { "type": "double" },
+        "upper_bound": { "type": "double" },
+        "context": { "type": "object", "enabled": false },
+        "created_at": { "type": "date" }
+      }
+    }
+  },
+  "ml_log_patterns": {
+    "settings": {
+      "number_of_shards": 2,
+      "number_of_replicas": 1,
+      "index.lifecycle.name": "tracix-ml-patterns-policy",
+      "index.lifecycle.rollover_alias": "tracix-ml-patterns"
+    },
+    "mappings": {
+      "properties": {
+        "tenant_id": { "type": "keyword" },
+        "job_id": { "type": "keyword" },
+        "pattern_id": { "type": "keyword" },
+        "cluster_id": { "type": "integer" },
+        "pattern_template": {
+          "type": "text",
+          "fields": {
+            "keyword": { "type": "keyword", "ignore_above": 1024 }
+          }
+        },
+        "count": { "type": "long" },
+        "first_seen": { "type": "date" },
+        "last_seen": { "type": "date" },
+        "parameters": { "type": "keyword" },
+        "is_new": { "type": "boolean" },
+        "category": { "type": "keyword" },
+        "created_at": { "type": "date" }
+      }
+    }
+  },
+  "ml_models": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1
+    },
+    "mappings": {
+      "properties": {
+        "tenant_id": { "type": "keyword" },
+        "model_id": { "type": "keyword" },
+        "model_type": { "type": "keyword" },
+        "name": { "type": "text", "fields": { "keyword": { "type": "keyword" } } },
+        "version": { "type": "keyword" },
+        "trained_at": { "type": "date" },
+        "training_samples": { "type": "long" },
+        "training_duration_ms": { "type": "long" },
+        "parameters": { "type": "object", "enabled": false },
+        "model_path": { "type": "keyword" },
+        "model_size_bytes": { "type": "long" },
+        "status": { "type": "keyword" },
+        "metrics": { "type": "object", "enabled": false },
+        "created_at": { "type": "date" },
+        "updated_at": { "type": "date" }
+      }
+    }
+  },
+  "ml_job_history": {
+    "settings": {
+      "number_of_shards": 2,
+      "number_of_replicas": 1,
+      "index.lifecycle.name": "tracix-ml-jobs-policy",
+      "index.lifecycle.rollover_alias": "tracix-ml-jobs"
+    },
+    "mappings": {
+      "properties": {
+        "tenant_id": { "type": "keyword" },
+        "job_id": { "type": "keyword" },
+        "job_type": { "type": "keyword" },
+        "name": { "type": "text", "fields": { "keyword": { "type": "keyword" } } },
+        "status": { "type": "keyword" },
+        "started_at": { "type": "date" },
+        "completed_at": { "type": "date" },
+        "duration_ms": { "type": "long" },
+        "records_processed": { "type": "long" },
+        "anomalies_found": { "type": "long" },
+        "patterns_found": { "type": "long" },
+        "results_written": { "type": "long" },
+        "config": { "type": "object", "enabled": false },
+        "error_message": { "type": "text" },
+        "retry_count": { "type": "integer" },
+        "model_path": { "type": "keyword" },
+        "created_at": { "type": "date" }
+      }
+    }
+  }
+}

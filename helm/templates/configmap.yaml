@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tracix-ml.fullname" . }}-config
+  labels:
+    {{- include "tracix-ml.labels" . | nindent 4 }}
+data:
+  TRACIX_ML_SERVICE_NAME: {{ include "tracix-ml.fullname" . }}
+  TRACIX_ML_ENVIRONMENT: {{ .Release.Namespace }}
+  TRACIX_ML_BACKEND_TYPE: {{ .Values.backend.type | quote }}
+  TRACIX_ML_ML_BATCH_SIZE: {{ .Values.ml.batchSize | quote }}
+  TRACIX_ML_ML_MAX_MEMORY_MB: {{ .Values.ml.maxMemoryMb | quote }}
+  TRACIX_ML_ML_MODEL_CACHE_DIR: {{ .Values.ml.modelCacheDir | quote }}
+  TRACIX_ML_JOB_TIMEOUT_SECONDS: {{ .Values.ml.jobTimeoutSeconds | quote }}
+  {{- if eq .Values.backend.type "clickhouse" }}
+  TRACIX_ML_CLICKHOUSE_HOST: {{ .Values.backend.clickhouse.host | quote }}
+  TRACIX_ML_CLICKHOUSE_PORT: {{ .Values.backend.clickhouse.port | quote }}
+  TRACIX_ML_CLICKHOUSE_DATABASE: {{ .Values.backend.clickhouse.database | quote }}
+  TRACIX_ML_CLICKHOUSE_USER: {{ .Values.backend.clickhouse.user | quote }}
+  TRACIX_ML_CLICKHOUSE_SECURE: {{ .Values.backend.clickhouse.secure | quote }}
+  {{- end }}
+  {{- if eq .Values.backend.type "elasticsearch" }}
+  TRACIX_ML_ELASTICSEARCH_HOSTS: {{ .Values.backend.elasticsearch.hosts | join "," | quote }}
+  TRACIX_ML_ELASTICSEARCH_USER: {{ .Values.backend.elasticsearch.user | quote }}
+  TRACIX_ML_ELASTICSEARCH_VERIFY_CERTS: {{ .Values.backend.elasticsearch.verifyCerts | quote }}
+  TRACIX_ML_ELASTICSEARCH_INDEX_PREFIX: {{ .Values.backend.elasticsearch.indexPrefix | quote }}
+  {{- end }}
+  TRACIX_ML_REDIS_URL: {{ .Values.redis.url | quote }}
+  {{- if .Values.tenant.id }}
+  TRACIX_ML_TENANT_ID: {{ .Values.tenant.id | quote }}
+  {{- end }}

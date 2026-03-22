@@ -1,0 +1,132 @@
+# Default values for tracix-ml
+
+replicaCount:
+  api: 2
+  worker: 2
+
+image:
+  repository: tracix/tracix-ml
+  pullPolicy: IfNotPresent
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 1000
+
+securityContext:
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
+
+# API Service
+api:
+  service:
+    type: ClusterIP
+    port: 8000
+
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts:
+      - host: tracix-ml.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+# Worker configuration
+worker:
+  concurrency: 2
+  resources:
+    limits:
+      cpu: 4000m
+      memory: 8Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 70
+
+# ML Configuration
+ml:
+  batchSize: 10000
+  maxMemoryMb: 4096
+  modelCacheDir: /tmp/tracix-ml/models
+  jobTimeoutSeconds: 3600
+
+# Backend configuration
+backend:
+  type: clickhouse  # or elasticsearch
+
+  clickhouse:
+    host: clickhouse
+    port: 8123
+    database: tracix
+    user: default
+    password: ""
+    secure: false
+
+  elasticsearch:
+    hosts:
+      - http://elasticsearch:9200
+    user: ""
+    password: ""
+    apiKey: ""
+    verifyCerts: true
+    indexPrefix: tracix
+
+# Redis for Celery
+redis:
+  url: redis://redis:6379/0
+
+# Tenant configuration (for multi-tenancy)
+tenant:
+  id: ""  # Set per deployment
+
+# Pod disruption budget
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# Node selection
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Network policy
+networkPolicy:
+  enabled: true
+  allowedNamespaces: []

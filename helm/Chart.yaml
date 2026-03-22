@@ -1,0 +1,13 @@
+apiVersion: v2
+name: tracix-ml
+description: Tracix ML - Anomaly detection and log analysis service
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - ml
+  - anomaly-detection
+  - log-analysis
+  - observability
+maintainers:
+  - name: Tracix Team
